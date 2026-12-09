@@ -1,16 +1,21 @@
 # Kafka Fraud Detection
 
-Реализация системы онлайн-детекции подозрительных транзакций на базе **Kafka (Redpanda)**,  
-**Python (FastAPI, aiokafka, scikit-learn)**, **Postgres**, **Redis** и **Prometheus**.
+Сервис читает поток операций из Redpanda и выделяет необычные сочетания суммы и страны. Сигнал модели означает повод для проверки. Сам по себе он не подтверждает мошенничество.
 
----
+![Пример оценок транзакций и порога детектора](docs/overview.svg)
 
-##  Возможности
+[Детектор](services/detector/model_iforest.py) · [Обработка событий](services/detector/app.py) · [Тесты](tests/test_detector.py)
+
+При стандартных настройках Isolation Forest впервые обучается на 1 000 операциях. Затем модель обновляется каждые 2 000 событий по окну до 50 000 записей. Между обучениями среднее и стандартное отклонение суммы фиксированы. До первого обучения модель возвращает `cold_start`.
+
+Для проверки без брокера установите numpy и scikit-learn из [зависимостей детектора](services/detector/requirements.txt) и выполните `python -m unittest discover -s tests -v`. Тесты проверяют сохранение ручного порога, стабильность оценки и отказ при некорректной сумме.
+
+## Возможности
 
 - **Генерация транзакций** (producer) в Kafka (`transactions.v1`).
 - **Онлайн-детектор** (detector):
   - подписка на Kafka,
-  - проверка транзакций через **Isolation Forest** и эвристики,
+  - проверка транзакций через **Isolation Forest**,
   - сохранение алертов в Redis и Postgres,
   - отдача API (`/alerts`, `/health`).
 - **Метрики Prometheus** на `:9000/metrics` (GC, latency, количество алертов).
@@ -18,7 +23,7 @@
 
 ---
 
-##  Архитектура проекта
+## Архитектура проекта
 
 ```text
 Kafka-Fraud-Detection/
@@ -31,7 +36,7 @@ Kafka-Fraud-Detection/
 │   │   └── Dockerfile
 │   └── detector/              # сервис-детектор
 │       ├── main.py
-│       ├── model.py           # IsolationForest + эвристики
+│       ├── model_iforest.py   # Isolation Forest
 │       ├── api.py             # FastAPI (эндпоинты)
 │       ├── requirements.txt
 │       └── Dockerfile
@@ -41,12 +46,12 @@ Kafka-Fraud-Detection/
 
 ---
 
-##  Запуск
+## Запуск
 
 1. Клонируй репозиторий:
 
    ```bash
-   git clone <repo_url>
+   git clone https://github.com/Morty00933/Kafka-Fraud-Detection.git
    cd Kafka-Fraud-Detection
    ```
 
@@ -138,7 +143,7 @@ curl http://localhost:9000/metrics
 
 ## Дальнейшие улучшения
 
-* Добавить обучение Isolation Forest на реальных данных (сейчас он обучен на рандомных фичах).
+* Добавить обучение Isolation Forest на реальных данных (в демо используются синтетические транзакции).
 * Настроить Grafana для дашбордов.
 * Добавить алертинг (Slack/Webhook при превышении лимита аномалий).
 * Поддержка нескольких моделей (Rule-based + ML).

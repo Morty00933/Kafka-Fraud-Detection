@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" width="860" height="480" font-family="Arial, sans-serif">
+<title>Пример обнаружения аномалии</title>
+<rect x="0" y="0" width="860" height="480" rx="0" fill="#122644"/>
+<text x="60" y="79" font-size="31" fill="#fff" font-weight="700">Поток транзакций</text>
+<text x="60" y="120" font-size="22" fill="#bbd0eb" font-weight="500">Чем ниже оценка, тем необычнее операция</text>
+<path d="M66 170L796 170" stroke="#2c4667" stroke-width="2" />
+<path d="M66 225L796 225" stroke="#2c4667" stroke-width="2" />
+<path d="M66 280L796 280" stroke="#2c4667" stroke-width="2" />
+<path d="M66 335L796 335" stroke="#2c4667" stroke-width="2" />
+<circle cx="75" cy="183" r="5" fill="#8bc2fc"/>
+<circle cx="87" cy="214" r="5" fill="#8bc2fc"/>
+<circle cx="99" cy="206" r="5" fill="#8bc2fc"/>
+<circle cx="111" cy="190" r="5" fill="#8bc2fc"/>
+<circle cx="123" cy="190" r="5" fill="#8bc2fc"/>
+<circle cx="135" cy="258" r="5" fill="#8bc2fc"/>
+<circle cx="147" cy="190" r="5" fill="#8bc2fc"/>
+<circle cx="159" cy="183" r="5" fill="#8bc2fc"/>
+<circle cx="171" cy="230" r="5" fill="#8bc2fc"/>
+<circle cx="183" cy="224" r="5" fill="#8bc2fc"/>
+<circle cx="195" cy="257" r="5" fill="#8bc2fc"/>
+<circle cx="207" cy="218" r="5" fill="#8bc2fc"/>
+<circle cx="219" cy="230" r="5" fill="#8bc2fc"/>
+<circle cx="231" cy="184" r="5" fill="#8bc2fc"/>
+<circle cx="243" cy="209" r="5" fill="#8bc2fc"/>
+<circle cx="255" cy="247" r="5" fill="#8bc2fc"/>
+<circle cx="267" cy="191" r="5" fill="#8bc2fc"/>
+<circle cx="279" cy="209" r="5" fill="#8bc2fc"/>
+<circle cx="291" cy="242" r="5" fill="#8bc2fc"/>
+<circle cx="303" cy="238" r="5" fill="#8bc2fc"/>
+<circle cx="315" cy="220" r="5" fill="#8bc2fc"/>
+<circle cx="327" cy="205" r="5" fill="#8bc2fc"/>
+<circle cx="339" cy="178" r="5" fill="#8bc2fc"/>
+<circle cx="351" cy="263" r="5" fill="#8bc2fc"/>
+<circle cx="363" cy="203" r="5" fill="#8bc2fc"/>
+<circle cx="375" cy="245" r="5" fill="#8bc2fc"/>
+<circle cx="387" cy="236" r="5" fill="#8bc2fc"/>
+<circle cx="399" cy="183" r="5" fill="#8bc2fc"/>
+<circle cx="411" cy="238" r="5" fill="#8bc2fc"/>
+<circle cx="423" cy="208" r="5" fill="#8bc2fc"/>
+<circle cx="435" cy="226" r="5" fill="#8bc2fc"/>
+<circle cx="447" cy="262" r="5" fill="#8bc2fc"/>
+<circle cx="459" cy="191" r="5" fill="#8bc2fc"/>
+<circle cx="471" cy="231" r="5" fill="#8bc2fc"/>
+<circle cx="483" cy="206" r="5" fill="#8bc2fc"/>
+<circle cx="495" cy="190" r="5" fill="#8bc2fc"/>
+<circle cx="507" cy="203" r="5" fill="#8bc2fc"/>
+<circle cx="519" cy="250" r="5" fill="#8bc2fc"/>
+<circle cx="531" cy="220" r="5" fill="#8bc2fc"/>
+<circle cx="543" cy="241" r="5" fill="#8bc2fc"/>
+<circle cx="555" cy="188" r="5" fill="#8bc2fc"/>
+<circle cx="567" cy="362" r="5" fill="#ffba73"/>
+<circle cx="579" cy="214" r="5" fill="#8bc2fc"/>
+<circle cx="591" cy="215" r="5" fill="#8bc2fc"/>
+<circle cx="603" cy="237" r="5" fill="#8bc2fc"/>
+<circle cx="615" cy="192" r="5" fill="#8bc2fc"/>
+<circle cx="627" cy="174" r="5" fill="#8bc2fc"/>
+<circle cx="639" cy="184" r="5" fill="#8bc2fc"/>
+<circle cx="651" cy="225" r="5" fill="#8bc2fc"/>
+<circle cx="663" cy="255" r="5" fill="#8bc2fc"/>
+<circle cx="675" cy="261" r="5" fill="#8bc2fc"/>
+<circle cx="687" cy="262" r="5" fill="#8bc2fc"/>
+<circle cx="699" cy="225" r="5" fill="#8bc2fc"/>
+<circle cx="711" cy="222" r="5" fill="#8bc2fc"/>
+<circle cx="723" cy="247" r="5" fill="#8bc2fc"/>
+<circle cx="735" cy="254" r="5" fill="#8bc2fc"/>
+<circle cx="747" cy="261" r="5" fill="#8bc2fc"/>
+<circle cx="759" cy="238" r="5" fill="#8bc2fc"/>
+<circle cx="771" cy="231" r="5" fill="#8bc2fc"/>
+<circle cx="783" cy="202" r="5" fill="#8bc2fc"/>
+<path d="M66 303L796 303" stroke="#ffba73" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="75" y="338" font-size="21" fill="#ffd3a5" font-weight="500">Порог</text>
+<circle cx="567" cy="362" r="14" fill="#ffba7333"/>
+<text x="596" y="370" font-size="23" fill="#ffd3a5" font-weight="700">На проверку</text>
+<text x="68" y="425" font-size="22" fill="#fff" font-weight="700">Isolation Forest</text>
+<text x="615" y="425" font-size="21" fill="#bbd0eb" font-weight="500">Пример оценок</text>
+</svg>

@@ -32,4 +32,4 @@ jobs:
 
     - name: Run Tests
       run: |
-        python -m pytest tests/ -v || echo "No tests found"
+        python -m unittest discover -s tests -v

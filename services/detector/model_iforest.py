@@ -1,7 +1,7 @@
 from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from sklearn.ensemble import IsolationForest
 
@@ -47,21 +47,8 @@ class IsolationForestDetector:
         self._clf: Optional[IsolationForest] = None
         self._seen: int = 0
         self._threshold: Optional[float] = self.cfg.score_threshold
-        # Amount normalization stats
-        self._amount_sum: float = 0.0
-        self._amount_sq_sum: float = 0.0
-        self._amount_mean: float = 0.0
-        self._amount_std: float = 1.0
-
-    def _update_stats(self, amount: float) -> None:
-        """Update running statistics for amount normalization."""
-        self._amount_sum += amount
-        self._amount_sq_sum += amount * amount
-        n = self._seen
-        if n > 1:
-            self._amount_mean = self._amount_sum / n
-            variance = (self._amount_sq_sum / n) - (self._amount_mean ** 2)
-            self._amount_std = max(np.sqrt(max(variance, 0.0)), 1e-6)
+        self._amount_mean = 0.0
+        self._amount_std = 1.0
 
     def _maybe_retrain(self) -> None:
         need_min = max(1000, int(1.5 / max(self.cfg.contamination, 1e-4)))
@@ -69,21 +56,22 @@ class IsolationForestDetector:
             return
         if self._clf is None or (self._seen % self.cfg.retrain_every == 0):
             X = np.vstack(self._X[-self.cfg.buffer_max:])
-            # Normalize amount column (index 0) for training
-            if self._amount_std > 1e-6:
-                X_norm = X.copy()
-                X_norm[:, 0] = (X_norm[:, 0] - self._amount_mean) / self._amount_std
-            else:
-                X_norm = X
+            # Keep the transform fixed for the lifetime of this forest.
+            amounts = X[:, 0].astype(np.float64)
+            mean = float(amounts.mean())
+            std = float(amounts.std()) or 1.0
+            X_norm = X.copy()
+            X_norm[:, 0] = (amounts - mean) / std
             clf = IsolationForest(
                 n_estimators=self.cfg.n_estimators,
                 contamination=self.cfg.contamination,
                 random_state=self.cfg.random_state,
             )
             clf.fit(X_norm)
+            if self.cfg.score_threshold is None:
+                self._threshold = float(clf.offset_)
             self._clf = clf
-            scores = clf.score_samples(X_norm)
-            self._threshold = float(np.quantile(scores, self.cfg.contamination))
+            self._amount_mean, self._amount_std = mean, std
             logger.info(
                 "Retrained IsolationForest: samples=%d, threshold=%.4f",
                 len(X), self._threshold,
@@ -91,21 +79,22 @@ class IsolationForestDetector:
 
     def score(self, tx: Dict[str, Any]) -> Tuple[float, str]:
         v = _to_vector(tx, self.cfg.known_locations)
+        if not np.isfinite(v[0]):
+            raise ValueError("amount must be finite")
         self._X.append(v)
         self._seen += 1
-        self._update_stats(float(tx.get("amount", 0.0)))
+
 
         if len(self._X) > self.cfg.buffer_max:
             self._X = self._X[-self.cfg.buffer_max:]
         self._maybe_retrain()
 
         if self._clf is None:
-            # Cold start: flag as suspicious until model is trained
-            return -1.0, "cold_start (flagged as suspicious until model trains)"
+            return -1.0, "cold_start"
 
         # Normalize amount for scoring
         v_norm = v.copy()
-        v_norm[0] = (v_norm[0] - self._amount_mean) / self._amount_std
+        v_norm[0] = (float(v_norm[0]) - self._amount_mean) / self._amount_std
 
         s = float(self._clf.score_samples(v_norm.reshape(1, -1))[0])
         thr = self._threshold if self._threshold is not None else -1e9
@@ -113,4 +102,4 @@ class IsolationForestDetector:
 
     def is_anomalous(self, score: float) -> bool:
         thr = self._threshold if self._threshold is not None else -1e9
-        return score < thr
+        return self._clf is not None and score < thr
