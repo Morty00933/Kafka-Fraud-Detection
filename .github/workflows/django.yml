@@ -33,3 +33,5 @@ jobs:
     - name: Run Tests
       run: |
         python -m unittest discover -s tests -v
+    - name: Check monitor
+      run: node --test tests/stream.test.cjs

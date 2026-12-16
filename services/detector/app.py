@@ -14,6 +14,7 @@ from storage import Storage
 from cache import RedisCache
 from kafka_consumer import TxConsumer
 from http_api import create_app
+from monitor_feed import MonitorFeed
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +69,8 @@ if MODEL_STRATEGY == "iforest":
 else:
     raise RuntimeError(f"Unknown MODEL_STRATEGY={MODEL_STRATEGY}")
 
-app = create_app(storage, cache=cache, consumer=consumer)
+feed = MonitorFeed() if env_int("ENABLE_DEMO_MONITOR", 0) == 1 else None
+app = create_app(storage, cache=cache, consumer=consumer, feed=feed)
 
 
 # --------- HANDLER ----------
@@ -78,6 +80,8 @@ async def on_tx(tx: Dict[str, Any]) -> None:
     try:
         score, reason = detector.score(tx)
         is_anom = detector.is_anomalous(score)
+        if feed is not None:
+            feed.record(tx, score, detector.active_threshold)
         if not is_anom:
             return
 

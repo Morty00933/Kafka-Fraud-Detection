@@ -100,6 +100,10 @@ class IsolationForestDetector:
         thr = self._threshold if self._threshold is not None else -1e9
         return s, f"iforest_score={s:.3f}; threshold={thr:.3f}"
 
+    @property
+    def active_threshold(self) -> Optional[float]:
+        return self._threshold if self._clf is not None else None
+
     def is_anomalous(self, score: float) -> bool:
         thr = self._threshold if self._threshold is not None else -1e9
         return self._clf is not None and score < thr

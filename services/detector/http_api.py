@@ -1,12 +1,15 @@
 from __future__ import annotations
 import logging
-from fastapi import FastAPI, Query
+from pathlib import Path
 from typing import List, Dict, Any
+
+from fastapi import FastAPI, Query
+from fastapi.staticfiles import StaticFiles
 
 logger = logging.getLogger(__name__)
 
 
-def create_app(storage, cache=None, consumer=None) -> FastAPI:
+def create_app(storage, cache=None, consumer=None, feed=None) -> FastAPI:
     app = FastAPI(title="Fraud Detector API")
 
     @app.get("/health")
@@ -48,5 +51,14 @@ def create_app(storage, cache=None, consumer=None) -> FastAPI:
     @app.get("/alerts")
     async def alerts(limit: int = Query(20, ge=1, le=1000)) -> List[Dict[str, Any]]:
         return await storage.latest_alerts(limit=limit)
+
+    if feed is not None:
+        @app.get("/monitor-data")
+        async def monitor_data():
+            return feed.snapshot()
+
+        app.mount("/monitor", StaticFiles(
+            directory=Path(__file__).with_name("monitor"), html=True
+        ), name="monitor")
 
     return app

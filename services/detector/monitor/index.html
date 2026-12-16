@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru" data-source="/monitor-data">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Монитор операций · Kafka Fraud Detection</title>
+  <link rel="stylesheet" href="monitor.css">
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 17h7l5-12 6 22 5-10h7"/></svg>Kafka Fraud Detection</strong>
+  <a href="https://github.com/Morty00933/Kafka-Fraud-Detection">Код и запуск ↗</a>
+</header>
+<main>
+  <div class="row"><h1>Поток операций</h1>
+    <div class="actions">
+      <button id="restart" hidden>С начала</button>
+      <button id="pause" class="primary" disabled>Пауза</button>
+    </div>
+  </div>
+  <p class="intro" id="mode">Загрузка операций…</p>
+  <div id="error" role="alert" hidden></div>
+  <div class="panel">
+    <div class="row"><h2>Isolation Forest</h2><small id="range">Ожидание данных</small></div>
+    <div class="stats">
+      <div><small>В окне</small><strong id="total">—</strong></div>
+      <div><small>На проверку</small><strong class="warn" id="alerts">—</strong></div>
+      <div><small>Доля сигналов</small><strong id="rate">—</strong></div>
+    </div>
+    <div class="row"><small>Оценка модели · чем ниже, тем необычнее операция</small>
+      <small><span class="accent">● Обычные</span> &nbsp; <span class="warn">◆ Сигналы</span></small></div>
+    <div id="plot" role="img" aria-label="Оценки операций и порог"></div>
+    <div class="row">
+      <label for="delta">Сдвиг порога <output id="offset">0,000</output></label>
+      <input id="delta" type="range" min="-100" max="100" step="5" value="0">
+      <button id="reset">Порог модели</button>
+    </div>
+    <small id="base"></small>
+  </div>
+  <div class="grid">
+    <section class="panel">
+      <div class="row"><h2>Операции</h2><div class="actions">
+        <button id="all" aria-pressed="true">Все</button><button id="flagged" aria-pressed="false">На проверку</button>
+      </div></div>
+      <div class="table-wrap">
+        <table aria-label="Последние операции">
+          <thead><tr><th>Номер</th><th>Страна</th><th>Сумма, у. е.</th><th>Оценка</th><th>Решение</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" hidden>В этой выборке нет операций.</p>
+      </div>
+    </section>
+    <aside class="panel">
+      <h2>Разбор операции</h2>
+      <div id="detail"></div>
+      <details>
+        <summary>Как читать сигнал</summary>
+        <p>Деревья выделяют операции с необычным сочетанием суммы и страны. Чем меньше разбиений требуется для изоляции точки, тем ниже её оценка.</p>
+        <p>При стандартных настройках детектор обучается на первой тысяче событий. Далее он переобучается каждые 2 000 операций. Для каждой точки сохранён порог действовавшей модели.</p>
+        <p>Сдвиг порога меняет только этот экран. Он не меняет модель и историю сигналов в базе. Сигнал даёт повод проверить операцию, но не доказывает мошенничество.</p>
+      </details>
+    </aside>
+  </div>
+</main>
+<script src="stream.js"></script>
+</body>
+</html>
