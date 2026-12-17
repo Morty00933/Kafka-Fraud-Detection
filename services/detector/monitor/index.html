@@ -15,6 +15,7 @@
   <div class="row"><h1>Поток операций</h1>
     <div class="actions">
       <button id="restart" hidden>С начала</button>
+      <button id="finish" hidden disabled>Все 120</button>
       <button id="pause" class="primary" disabled>Пауза</button>
     </div>
   </div>
@@ -26,7 +27,16 @@
       <div><small>В окне</small><strong id="total">—</strong></div>
       <div><small>На проверку</small><strong class="warn" id="alerts">—</strong></div>
       <div><small>Доля сигналов</small><strong id="rate">—</strong></div>
+      <div><small>Precision</small><strong id="precision">—</strong></div>
+      <div><small>Recall</small><strong id="recall">—</strong></div>
+      <div><small>p95, мс</small><strong id="p95">—</strong></div>
     </div>
+    <p id="quality"></p>
+    <details class="metrics">
+      <summary>Как посчитано</summary>
+      <p>Генератор иногда меняет страну или сумму. Precision показывает, какая доля сигналов нашла такие изменения. Recall — какую долю изменений заметил детектор. Пропуски меток и обучение исключены, при нулевом знаменателе стоит прочерк. Метки созданы генератором, факт мошенничества неизвестен.</p>
+      <p id="timing"></p>
+    </details>
     <div class="row"><small>Оценка модели · чем ниже, тем необычнее операция</small>
       <small><span class="accent">● Обычные</span> &nbsp; <span class="warn">◆ Сигналы</span></small></div>
     <div id="plot" role="img" aria-label="Оценки операций и порог"></div>

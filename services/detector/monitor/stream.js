@@ -3,6 +3,23 @@ function classify(row, delta) {
   return row.score < row.threshold + delta ? "alert" : "normal";
 }
 
+function monitorMetrics(rows, shift) {
+  let tp=0, fp=0, fn=0, count=0;
+  const latency=[];
+  for (const row of rows) {
+    const decision=classify(row, shift);
+    if (decision === "warmup") continue;
+    if (Number.isFinite(row.latency_ms) && row.latency_ms>=0) latency.push(row.latency_ms);
+    if (typeof row.injected !== "boolean") continue;
+    count++;
+    if (decision === "alert") row.injected ? tp++ : fp++;
+    else if (row.injected) fn++;
+  }
+  latency.sort((a,b)=>a-b);
+  return {tp,fp,fn,count,precision:tp+fp?tp/(tp+fp):null,recall:tp+fn?tp/(tp+fn):null,
+    p95:latency[Math.ceil(.95*latency.length)-1] ?? null};
+}
+
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const source = document.documentElement.dataset.source;
@@ -57,6 +74,8 @@ if (typeof document !== "undefined") {
     if (label === "warmup") return line("p","Пока модель обучается, оценка и решение отсутствуют.");
     line("p","Оценка " + decimal(row.score,5) + (label === "alert" ? " ниже порога " : " не ниже порога ") + decimal(row.threshold + delta(),5) + ".");
     line("small","Исходное решение · " + names[classify(row,0)]);
+    if (typeof row.injected === "boolean") line("p",row.injected ? "Метка генератора · внесено изменение" : "Метка генератора · без изменения");
+    if (Number.isFinite(row.latency_ms)) line("small",(replay ? "Учебная задержка" : "До оценки") + " · " + row.latency_ms + " мс");
     if (delta()) line("p",label !== classify(row,0) ? "При новом пороге решение изменилось." : "При новом пороге решение прежнее.");
   }
 
@@ -69,6 +88,14 @@ if (typeof document !== "undefined") {
     $("range").textContent = data.length ? "#" + data[0].id + " — #" + data.at(-1).id : "Пока нет событий";
     $("total").textContent = data.length;
     $("alerts").textContent = scored.length ? alerts.length : "—";
+    const metrics = monitorMetrics(scored,delta());
+    for (const key of ["precision","recall"]) $(key).textContent =
+      metrics[key] == null ? "—" : decimal(metrics[key]*100,1) + "%";
+    $("p95").textContent = metrics.p95 ?? "—";
+    $("quality").textContent = metrics.count ? "С меткой " + metrics.count + " · Найдено изменений " +
+      metrics.tp + " · Ложных сигналов " + metrics.fp + " · Пропущено " + metrics.fn : "Нет оценённых событий с меткой.";
+    $("timing").textContent = "p95 — время от создания до оценки, в которое укладывается 95% оценённых событий с известной задержкой. " +
+      (replay ? "Задержки в примере смоделированы." : "Важно синхронизировать часы генератора и детектора. Записи с отрицательным временем исключены.");
     $("rate").textContent = scored.length ? decimal(100 * alerts.length / scored.length,1) + "%" : "—";
     $("offset").textContent = (delta()>0?"+":"") + decimal(delta());
     $("base").textContent = scored.length ? "Порог последней оценки " + decimal(scored.at(-1).threshold + delta()) +
@@ -130,7 +157,8 @@ if (typeof document !== "undefined") {
       }
       $("error").hidden = true;
       $("pause").disabled = false;
-      $("mode").textContent = replay ? "Повтор 120 учебных операций · оценки рассчитаны в Python · один шаг в секунду" :
+      $("finish").disabled = !sample.length || data.length === sample.length;
+      $("mode").textContent = replay ? "Повтор 120 учебных операций · оценки Isolation Forest · задержки смоделированы" :
         "Локальный детектор · последние 120 событий · обновление каждые две секунды";
       render();
       timer = setTimeout(tick,replay ? 1000 : 2000);
@@ -149,6 +177,14 @@ if (typeof document !== "undefined") {
     pause(!paused);
   };
   $("restart").hidden = !replay;
+  $("finish").hidden = !replay;
+  $("finish").onclick = () => {
+    pause(true);
+    data = sample.slice();
+    $("pause").textContent = "Повторить";
+    $("finish").disabled = true;
+    render();
+  };
   $("restart").onclick = () => { data = []; selected = undefined; pause(false); };
   for (const id of ["all","flagged"]) $(id).onclick = () => {
     flagged = id === "flagged";

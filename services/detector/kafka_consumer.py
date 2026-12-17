@@ -45,6 +45,7 @@ class TxConsumer:
                     try:
                         tx["ts"] = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
                     except Exception:
+                        tx["_invalid_ts"] = True
                         tx["ts"] = datetime.now(timezone.utc)
                 handler(tx)
             except Exception as exc:

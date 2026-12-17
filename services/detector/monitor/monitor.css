@@ -44,6 +44,10 @@ details p{margin-top:10px;max-width:83ch}
 #delta{flex:1;min-width:100px;padding:0;accent-color:var(--mint);cursor:pointer}
 #offset{color:var(--mint);font-family:var(--num)}
 #base{margin-top:10px}
+.metrics{margin:8px 0 16px;padding:0;border:0}
+.metrics p{margin:6px 0}
+@media(min-width:881px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:420px){.stats small{font-size:12px}.stats strong{font-size:18px}}
 .table-wrap{max-height:380px;overflow:auto;margin-top:10px}
 table{width:100%;border-spacing:0;font:15px var(--num);text-align:right}
 th{font:14px Arial,sans-serif;position:sticky;top:0;background:var(--panel);color:var(--muted)}

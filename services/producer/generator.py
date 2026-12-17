@@ -14,13 +14,16 @@ def gen_tx(i: int) -> Dict[str, Any]:
     location = random.choice(_LOCATIONS)
 
     # вкрапляем аномалии
-    if random.random() < 0.02:
+    injected = random.random() < 0.02
+    if injected:
         amount = round(random.uniform(600, 2000), 2)
-    if random.random() < 0.01:
+    unusual_location = random.random() < 0.01
+    if unusual_location:
         location = random.choice(["IN", "US"])  # редко встречающиеся страны в выборке
 
     return {
         "tx_id": f"tx_{i}",
+        "injected": injected or unusual_location,
         "user_id": user_id,
         "amount": amount,
         "location": location,
